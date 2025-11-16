@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LPK Admin Dashboard</title>
+    <!-- Load Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Menggunakan font Inter secara default */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7f9; /* Warna latar belakang umum */
+        }
+        /* Styling untuk scrollbar yang lebih halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .main-content {
+            transition: margin-left 0.3s ease;
+        }
+        /* Custom CSS untuk chart placeholder */
+        .chart-bar {
+            height: 100%;
+            display: flex;
+            align-items: flex-end;
+            padding-top: 1rem;
+        }
+        .bar {
+            width: 15px;
+            margin: 0 4px;
+            background-color: #3b82f6;
+            transition: height 0.3s ease;
+            border-top-left-radius: 4px;
+            border-top-right-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+
+    <!-- 1. Sidebar Navigasi -->
+    <aside id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-white shadow-xl z-30 transform transition-transform duration-300 md:translate-x-0 -translate-x-full">
+        <div class="p-6">
+            <h1 class="text-2xl font-extrabold text-blue-700">LPK Dashboard</h1>
+        </div>
+        <nav class="p-4 space-y-2">
+            <!-- Nav Item: Dashboard Utama -->
+            <a href="#" data-view-id="dashboard" class="nav-item flex items-center p-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 font-medium bg-blue-50 text-blue-600">
+                <i data-lucide="layout-dashboard" class="w-5 h-5 mr-3"></i>
+                Dashboard Utama
+            </a>
+            <div class="pt-4 border-t border-gray-100">
+                <h3 class="text-xs font-semibold uppercase text-gray-400 px-3 py-2">Data Peserta</h3>
+            </div>
+            <!-- Nav Item: CRUD Data Siswa -->
+            <a href="#" data-view-id="data-siswa" class="nav-item flex items-center p-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 font-medium">
+                <i data-lucide="user-cog" class="w-5 h-5 mr-3"></i>
+                Data Siswa
+            </a>
+            <!-- Nav Item: Daftar Nilai Siswa -->
+            <a href="#" data-view-id="daftar-nilai" class="nav-item flex items-center p-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 font-medium">
+                <i data-lucide="graduation-cap" class="w-5 h-5 mr-3"></i>
+                Daftar Nilai Siswa
+            </a>
+            <!-- Nav Item: Update Dokumen Siswa Lolos -->
+            <a href="#" data-view-id="siswa-lolos" class="nav-item flex items-center p-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 font-medium">
+                <i data-lucide="file-check-2" class="w-5 h-5 mr-3"></i>
+                Dokumen Siswa Lolos
+            </a>
+            <!-- Nav Item: Daftar Siswa di Jepang -->
+            <a href="#" data-view-id="siswa-jepang" class="nav-item flex items-center p-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 font-medium">
+                <i data-lucide="plane" class="w-5 h-5 mr-3"></i>
+                Siswa di Jepang
+            </a>
+            <!-- Nav Item: Calon Peserta Diklat -->
+            <a href="#" data-view-id="calon-diklat" class="nav-item flex items-center p-3 text-gray-700 rounded-lg hover:bg-blue-50 hover:text-blue-600 font-medium">
+                <i data-lucide="users-round" class="w-5 h-5 mr-3"></i>
+                Calon Peserta Diklat
+            </a>
+        </nav>
+        <button id="close-sidebar-btn" class="absolute top-4 right-4 md:hidden text-gray-600 hover:text-gray-900 focus:outline-none">
+            <i data-lucide="x" class="w-6 h-6"></i>
+        </button>
+    </aside>
+
+    <!-- Overlay untuk mobile -->
+    <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-20 hidden md:hidden"></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 md:ml-64 transition-all duration-300 main-content">
+        <!-- 2. Top Navbar -->
+        <header class="sticky top-0 bg-white shadow-md p-4 flex justify-between items-center z-20">
+            <button id="open-sidebar-btn" class="md:hidden text-gray-700 hover:text-gray-900 focus:outline-none">
+                <i data-lucide="menu" class="w-6 h-6"></i>
+            </button>
+            <h2 id="page-title" class="text-xl font-semibold text-gray-800">Dashboard Utama</h2>
+            
+            <!-- User Profile Dropdown -->
+            <div class="relative group">
+                <button class="flex items-center space-x-2 p-2 rounded-full hover:bg-gray-100 transition duration-150">
+                    <span class="text-sm font-medium hidden sm:block">Admin LPK</span>
+                    <img class="w-8 h-8 rounded-full" src="https://placehold.co/150x150/4f46e5/ffffff?text=AD" alt="User Avatar">
+                    <i data-lucide="chevron-down" class="w-4 h-4 text-gray-500"></i>
+                </button>
+                <div class="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-xl py-1 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 z-10">
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profil</a>
+                    <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Pengaturan</a>
+                    <div class="border-t my-1"></div>
+                    <a href="#" class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50">Logout</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content View Area -->
+        <main id="main-content-view" class="p-4 sm:p-6 lg:p-8">
+            <!-- Content will be rendered here by JavaScript -->
+        </main>
+    </div>
+
+    <!-- Modals (Hanya untuk Konfirmasi Hapus dan Detail Nilai) -->
+
+    <!-- Modal Konfirmasi Hapus -->
+    <div id="delete-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-sm transform transition-all duration-300 scale-95 opacity-0" id="delete-modal-content">
+            <div class="p-6 text-center">
+                <i data-lucide="alert-triangle" class="w-12 h-12 text-red-500 mx-auto mb-4"></i>
+                <h3 class="text-lg font-bold text-gray-800 mb-2">Konfirmasi Hapus</h3>
+                <p class="text-sm text-gray-600 mb-6">Apakah Anda yakin ingin menghapus data siswa <strong id="delete-item-name"></strong> ini?</p>
+                <div class="flex justify-center space-x-4">
+                    <button onclick="closeModal('delete-modal')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition duration-150">Batal</button>
+                    <button id="confirm-delete-btn" class="px-4 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 transition duration-150 shadow-md">Hapus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Nilai -->
+    <div id="grade-detail-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-xl transform transition-all duration-300 scale-95 opacity-0" id="grade-detail-modal-content">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4 border-b pb-3">
+                    <h3 class="text-xl font-bold text-gray-800">Detail Nilai Siswa</h3>
+                    <button class="text-gray-400 hover:text-gray-600" onclick="closeModal('grade-detail-modal')">
+                        <i data-lucide="x" class="w-6 h-6"></i>
+                    </button>
+                </div>
+                <div id="grade-detail-content" class="space-y-3 text-gray-700">
+                    <!-- Detail nilai akan dimuat di sini -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Inisialisasi Lucide Icons
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadDummyData();
+            // Muat tampilan default (Dashboard Utama)
+            renderView('dashboard');
+        });
+
+        // Variabel global untuk menyimpan ID siswa/nilai yang sedang diedit
+        let studentIdToEdit = null;
+        let gradeIdToEdit = null;
+
+        // =========================================================================
+        // DUMMY DATA (Diperluas untuk mencakup semua field)
+        // =========================================================================
+
+        let students = [];
+        let grades = [];
+        let passedStudents = [];
+        let trainees = [];
+
+        function loadDummyData() {
+            // Data Siswa
+            students = [
+                { id: 1, nama: "Ahmad Riyadi", jenis_kelamin: "Laki-laki", tanggal_masuk: "2023-01-15", asal_sekolah: "SMK N 1 Bandung", program: "Perawat", tanggal_lahir: "2000-05-10", asal_daerah: "Bandung", jumlah_interview: 2, daftar_job: "Job A, Job B", status: "On Going" },
+                { id: 2, nama: "Bunga Lestari", jenis_kelamin: "Perempuan", tanggal_masuk: "2023-03-20", asal_sekolah: "SMA 2 Surabaya", program: "Manufaktur", tanggal_lahir: "2001-11-25", asal_daerah: "Surabaya", jumlah_interview: 1, daftar_job: "Job C", status: "Lolos Seleksi" },
+                { id: 3, nama: "Candra Wijaya", jenis_kelamin: "Laki-laki", tanggal_masuk: "2023-02-01", asal_sekolah: "Politeknik Jakarta", program: "IT", tanggal_lahir: "1999-08-01", asal_daerah: "Jakarta", jumlah_interview: 4, daftar_job: "Job D, E, F, G", status: "Di Jepang" },
+                { id: 4, nama: "Dewi Puspita", jenis_kelamin: "Perempuan", tanggal_masuk: "2023-06-10", asal_sekolah: "SMK Tunas Medan", program: "Perawat", tanggal_lahir: "2002-03-17", asal_daerah: "Medan", jumlah_interview: 0, daftar_job: "-", status: "On Going" },
+                { id: 5, nama: "Eko Prasetyo", jenis_kelamin: "Laki-laki", tanggal_masuk: "2023-08-05", asal_sekolah: "SMK N 5 Yogyakarta", program: "Pertanian", tanggal_lahir: "2000-01-01", asal_daerah: "Yogyakarta", jumlah_interview: 1, daftar_job: "Job H", status: "On Going" },
+            ];
+
+            // Data Nilai (student_id harus sesuai dengan id di students)
+            grades = [
+                { id: 1, student_id: 1, nama: "Ahmad Riyadi", program: "Perawat", nilai1: 85, nilai2: 90, nilai3: 88, detail: { grammar: 90, speaking: 85, attitude: 95 } },
+                { id: 2, student_id: 2, nama: "Bunga Lestari", program: "Manufaktur", nilai1: 78, nilai2: 82, nilai3: 80, detail: { grammar: 75, speaking: 80, attitude: 90 } },
+                { id: 3, student_id: 4, nama: "Dewi Puspita", program: "Perawat", nilai1: 92, nilai2: 95, nilai3: 90, detail: { grammar: 95, speaking: 90, attitude: 98 } },
+                { id: 4, student_id: 5, nama: "Eko Prasetyo", program: "Pertanian", nilai1: 70, nilai2: 75, nilai3: 72, detail: { grammar: 65, speaking: 70, attitude: 80 } },
+            ];
+
+            // Data Siswa Lolos (Update Dokumen)
+            passedStudents = [
+                { id: 1, nama_siswa: "Rudi Hartono", nama_agensi: "Fuji Partners", nama_perusahaan: "Suzuki Corp", penempatan_kerja: "Operator Mesin", tgl_wawancara_plan: "2024-05-01", tgl_wawancara_aktual: "2024-05-01", tgl_jepang_plan: "2024-11-15", tgl_jepang_aktual: "", progress_status: "Dokumen Lengkap" },
+                { id: 2, nama_siswa: "Sinta Dewi", nama_agensi: "Sakura Agency", nama_perusahaan: "Toyota Parts", penempatan_kerja: "Pekerja Pabrik", tgl_wawancara_plan: "2024-06-10", tgl_wawancara_aktual: "2024-06-15", tgl_jepang_plan: "2024-12-01", tgl_jepang_aktual: "", progress_status: "Menunggu Visa" },
+                { id: 3, nama_siswa: "Candra Wijaya", nama_agensi: "Hana Express", nama_perusahaan: "Honda Robotics", penempatan_kerja: "Perakitan", tgl_wawancara_plan: "2024-04-20", tgl_wawancara_aktual: "2024-04-20", tgl_jepang_plan: "2024-10-25", tgl_jepang_aktual: "2024-10-24", progress_status: "Sudah Berangkat" },
+            ];
+
+            // Data Calon Peserta Diklat
+            trainees = [
+                { id: 1, nama_siswa: "Gilang Ramadhan", angkatan: 1, status_lolos_job: "Lolos", tgl_interview: "2024-10-10", jenis_pekerjaan: "Konstruksi", jml_peserta_berangkat: 15, tgl_berangkat: "2025-03-01", tgl_selesai: "2028-03-01", batch: "Batch 1" },
+                { id: 2, nama_siswa: "Hesti Novita", angkatan: 1, status_lolos_job: "Gagal", tgl_interview: "2024-10-10", jenis_pekerjaan: "Peternakan", jml_peserta_berangkat: 10, tgl_berangkat: "2025-04-10", tgl_selesai: "2028-04-10", batch: "Batch 1" },
+                { id: 3, nama_siswa: "Irfan Maulana", angkatan: 2, status_lolos_job: "Menunggu", tgl_interview: "2024-11-05", jenis_pekerjaan: "Perawat", jml_peserta_berangkat: 20, tgl_berangkat: "2025-05-05", tgl_selesai: "2028-05-05", batch: "Batch 2" },
+                { id: 4, nama_siswa: "Kusuma Wardani", angkatan: 2, status_lolos_job: "Lolos", tgl_interview: "2024-11-05", jenis_pekerjaan: "Manufaktur", jml_peserta_berangkat: 12, tgl_berangkat: "2025-06-01", tgl_selesai: "2028-06-01", batch: "Batch 2" },
+                { id: 5, nama_siswa: "Lina Marlina", angkatan: 3, status_lolos_job: "Menunggu", tgl_interview: "2024-12-01", jenis_pekerjaan: "IT", jml_peserta_berangkat: 8, tgl_berangkat: "2025-07-01", tgl_selesai: "2028-07-01", batch: "Batch 3" },
+            ];
+        }
+
+        // =========================================================================
+        // UI & NAVIGASI LOGIC (Single Page App)
+        // =========================================================================
+
+        const mainContent = document.getElementById('main-content-view');
+        const pageTitle = document.getElementById('page-title');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        // Fungsi untuk menutup/membuka sidebar (Mobile)
+        document.getElementById('open-sidebar-btn').addEventListener('click', () => {
+            sidebar.classList.remove('-translate-x-full');
+            sidebarOverlay.classList.remove('hidden');
+        });
+        document.getElementById('close-sidebar-btn').addEventListener('click', () => {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        });
+        sidebarOverlay.addEventListener('click', () => {
+            sidebar.classList.add('-translate-x-full');
+            sidebarOverlay.classList.add('hidden');
+        });
+
+        // Event listener untuk navigasi
+        navItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const viewId = item.getAttribute('data-view-id');
+                // Reset ID yang sedang diedit saat berpindah view
+                studentIdToEdit = null; 
+                gradeIdToEdit = null;
+                renderView(viewId);
+                // Tutup sidebar di mobile setelah navigasi
+                if (window.innerWidth < 768) {
+                    sidebar.classList.add('-translate-x-full');
+                    sidebarOverlay.classList.add('hidden');
+                }
+            });
+        });
+
+        /**
+         * Fungsi untuk merender tampilan utama
+         * @param {string} viewId - ID tampilan yang akan dirender
+         * @param {number|null} data - Data opsional, digunakan untuk ID Siswa/Nilai saat mode Edit
+         */
+        function renderView(viewId, data = null) {
+            mainContent.innerHTML = '';
+            let contentHTML = '';
+            let title = '';
+            let idToPass = null;
+
+            // Update class aktif pada sidebar
+            navItems.forEach(item => item.classList.remove('bg-blue-50', 'text-blue-600'));
+            // Tentukan view aktif di sidebar
+            const activeViewId = (viewId === 'input-siswa') ? 'data-siswa' : (viewId === 'input-nilai' ? 'daftar-nilai' : viewId);
+            const activeItem = document.querySelector(`.nav-item[data-view-id="${activeViewId}"]`);
+            if (activeItem) {
+                activeItem.classList.add('bg-blue-50', 'text-blue-600');
+            }
+
+            // Tentukan konten berdasarkan viewId
+            switch (viewId) {
+                case 'dashboard':
+                    title = 'Dashboard Utama';
+                    contentHTML = renderDashboard();
+                    break;
+                case 'data-siswa':
+                    title = 'CRUD Data Siswa';
+                    contentHTML = renderDataSiswa();
+                    break;
+                case 'input-siswa':
+                    idToPass = data; 
+                    studentIdToEdit = idToPass;
+                    title = idToPass ? 'Form Edit Data Siswa' : 'Form Input Data Siswa Baru';
+                    contentHTML = renderInputSiswa(idToPass);
+                    break;
+                case 'daftar-nilai':
+                    title = 'Daftar Nilai Siswa';
+                    contentHTML = renderDaftarNilai();
+                    break;
+                case 'input-nilai':
+                    idToPass = data; 
+                    gradeIdToEdit = idToPass;
+                    title = idToPass ? 'Form Edit Nilai Siswa' : 'Form Input Nilai Siswa Baru';
+                    contentHTML = renderInputNilai(idToPass);
+                    break;
+                case 'siswa-lolos':
+                    title = 'Update Dokumen Siswa Lolos';
+                    contentHTML = renderSiswaLolos();
+                    break;
+                case 'siswa-jepang':
+                    title = 'Daftar Siswa di Jepang';
+                    contentHTML = renderSiswaJepang();
+                    break;
+                case 'calon-diklat':
+                    title = 'Tabel Calon Peserta Diklat';
+                    contentHTML = renderCalonDiklat();
+                    break;
+                default:
+                    title = '404 Not Found';
+                    contentHTML = `<div class="p-8 bg-white rounded-xl shadow-md text-center"><h1 class="text-3xl font-bold text-red-600">404</h1><p class="mt-2 text-gray-600">Halaman tidak ditemukan.</p></div>`;
+            }
+
+            pageTitle.textContent = title;
+            mainContent.innerHTML = contentHTML;
+            lucide.createIcons(); // Re-render icons for the new content
+            
+            // Panggil fungsi inisialisasi spesifik jika ada
+            if (viewId === 'data-siswa') {
+                initDataSiswaListeners();
+                renderStudentTable(students);
+            } else if (viewId === 'input-siswa') {
+                document.getElementById('student-form-page')?.addEventListener('submit', handleStudentFormPageSubmit);
+            } else if (viewId === 'daftar-nilai') {
+                renderGradeTable(grades);
+            } else if (viewId === 'input-nilai') {
+                 // Pastikan listener form nilai diinisialisasi
+                document.getElementById('grade-form-page')?.addEventListener('submit', handleGradeFormSubmit);
+            } else if (viewId === 'siswa-lolos') {
+                renderPassedStudentTable(passedStudents);
+            } else if (viewId === 'siswa-jepang') {
+                renderStudentsInJapanTable(students.filter(s => s.status === 'Di Jepang'));
+            } else if (viewId === 'calon-diklat') {
+                initCalonDiklat();
+            }
+        }
+
+        // =========================================================================
+        // MODAL UTILITIES (Hanya untuk konfirmasi dan detail)
+        // =========================================================================
+
+        function openModal(modalId, scaleId) {
+            const modal = document.getElementById(modalId);
+            const scale = document.getElementById(scaleId || `${modalId}-content`);
+            modal.classList.remove('hidden');
+            // Timeout untuk transisi
+            setTimeout(() => {
+                scale.classList.remove('scale-95', 'opacity-0');
+                scale.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            const scale = document.getElementById(`${modalId}-content`);
+            scale.classList.remove('scale-100', 'opacity-100');
+            scale.classList.add('scale-95', 'opacity-0');
+            // Timeout untuk transisi
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        // =========================================================================
+        // 1. DASHBOARD UTAMA (TIDAK BERUBAH)
+        // =========================================================================
+
+        function renderDashboard() {
+            const totalSiswaAktif = students.filter(s => s.status === 'Aktif').length;
+            const totalSiswaLolos = students.filter(s => s.status === 'Lolos Seleksi').length;
+            const totalSiswaJepang = students.filter(s => s.status === 'Di Jepang').length;
+            const totalCalonDiklat = trainees.length;
+            
+            return `
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    ${renderStatCard("Total Siswa Aktif", totalSiswaAktif, "user-check", "text-blue-500", "bg-blue-50")}
+                    ${renderStatCard("Siswa Lolos Seleksi", totalSiswaLolos, "check-circle", "text-green-500", "bg-green-50")}
+                    ${renderStatCard("Siswa di Jepang", totalSiswaJepang, "flag", "text-indigo-500", "bg-indigo-50")}
+                    ${renderStatCard("Calon Peserta Diklat", totalCalonDiklat, "users", "text-yellow-500", "bg-yellow-50")}
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    ${renderChartCard("Grafik Jumlah Siswa per Bulan (Dummy)", "monthly-student-chart")}
+                    ${renderChartCard("Grafik Jumlah Keberangkatan (Dummy)", "departure-chart")}
+                </div>
+
+                <!-- Highlight Kontrak Akan Segera Berakhir -->
+                    <div class="bg-white mt-5 p-6 rounded-xl shadow-lg border border-gray-100">
+                        <h2 class="text-xl font-bold text-red-500 mb-4 border-b pb-2 flex items-center">
+                            <i data-lucide="calendar-x" class="w-6 h-6 mr-2"></i> 5 Kontrak yang Akan Segera Berakhir
+                        </h2>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-red-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-red-700 uppercase tracking-wider">Nama</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-red-700 uppercase tracking-wider">Perusahaan</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-red-700 uppercase tracking-wider">Tanggal Akhir</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-red-700 uppercase tracking-wider">Catatan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-100">
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Ahmad Riyadi</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Suzuki Corp</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2024-07-15</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Perlu persiapan dokumen</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Bunga Lestari</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Toyota Parts</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2024-08-01</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Cek status visa</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Candra Wijaya</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Honda Robotics</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2024-09-10</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Siapkan laporan bulanan</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Dewi Puspita</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Nissan Tech</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">2024-07-30</td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">Perpanjangan kontrak diperlukan</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+            `;
+        }
+
+        function renderStatCard(title, value, icon, iconColor, bgColor) {
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg flex items-center justify-between transition duration-300 hover:shadow-xl">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500">${title}</p>
+                        <p class="text-3xl font-bold text-gray-900 mt-1">${value}</p>
+                    </div>
+                    <div class="p-3 ${bgColor} ${iconColor} rounded-full">
+                        <i data-lucide="${icon}" class="w-6 h-6"></i>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderChartCard(title, chartId) {
+            // Menggunakan CSS Bar Chart sederhana sebagai dummy
+            const chartData = [50, 65, 80, 40, 75, 90, 60, 85, 95, 70, 55, 88];
+            const maxVal = Math.max(...chartData);
+
+            const bars = chartData.map((val, index) => {
+                const heightPercentage = (val / maxVal) * 90; // 90% dari container height
+                const label = index + 1; // Bulan 1-12
+                return `
+                    <div class="flex flex-col items-center h-full justify-end">
+                        <div class="bar bg-blue-500 hover:bg-blue-600 relative" style="height: ${heightPercentage}%;" title="Bulan ${label}: ${val} siswa">
+                        </div>
+                        <span class="text-xs text-gray-500 mt-1">${label}</span>
+                    </div>
+                `;
+            }).join('');
+
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">${title}</h3>
+                    <div id="${chartId}" class="chart-bar h-64 border-b border-l border-gray-200">
+                        ${bars}
+                    </div>
+                    <p class="text-xs text-gray-400 mt-2 text-center">Data dummy per bulan</p>
+                </div>
+            `;
+        }
+
+
+        // =========================================================================
+        // 2. CRUD DATA SISWA (BAGIAN TABLE)
+        // =========================================================================
+
+        function renderDataSiswa() {
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="flex flex-col sm:flex-row justify-between items-center mb-6 space-y-4 sm:space-y-0">
+                        <div class="flex space-x-2 w-full sm:w-auto">
+                            <input type="text" id="student-search" placeholder="Cari Nama Siswa..." class="w-full sm:w-64 p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            <select id="student-filter-program" class="p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <option value="">Semua Program</option>
+                                <option value="Perawat">Perawat</option>
+                                <option value="Manufaktur">Manufaktur</option>
+                                <option value="Pertanian">Pertanian</option>
+                                <option value="IT">IT</option>
+                            </select>
+                            <select id="student-filter-status" class="p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <option value="">Semua Status</option>
+                                <option value="Aktif">Aktif</option>
+                                <option value="Lolos Seleksi">Lolos Seleksi</option>
+                                <option value="Di Jepang">Di Jepang</option>
+                                <option value="Keluar">Keluar</option>
+                            </select>
+                        </div>
+                        <!-- Tombol untuk navigasi ke halaman input siswa -->
+                        <button onclick="renderView('input-siswa')" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition duration-150 shadow-md">
+                            <i data-lucide="user-plus" class="w-5 h-5 mr-2"></i> Tambah Siswa
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <!-- Field Baru pada Tabel (Disesuaikan agar responsif) -->
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Lahir</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Kelamin</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asal Sekolah</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asal Daerah</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Program</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Masuk</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah Interview</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Daftar Job</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="student-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Data siswa akan dirender di sini -->
+                            </tbody>
+                        </table>
+                        <div id="student-table-empty" class="p-4 text-center text-gray-500 hidden">Tidak ada data siswa.</div>
+                    </div>
+                </div>
+
+                <style>
+                    @media (max-width: 768px) {
+                        table thead {
+                            display: none;
+                        }
+                        table tbody tr {
+                            display: block;
+                            margin-bottom: 1rem;
+                            border: 1px solid #e5e7eb;
+                            border-radius: 0.5rem;
+                            overflow: hidden;
+                        }
+                        table tbody tr td {
+                            display: flex;
+                            justify-content: space-between;
+                            padding: 0.75rem;
+                            border-bottom: 1px solid #e5e7eb;
+                        }
+                        table tbody tr td:last-child {
+                            border-bottom: none;
+                        }
+                        table tbody tr td::before {
+                            content: attr(data-label);
+                            font-weight: 600;
+                            color: #6b7280;
+                        }
+                    }
+                </style>
+            `;
+        }
+
+        // Fungsi untuk merender baris tabel siswa
+        function renderStudentTable(data) {
+            const tbody = document.getElementById('student-table-body');
+            const emptyState = document.getElementById('student-table-empty');
+            if (!tbody) return; // Guard clause
+
+            if (data.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            tbody.innerHTML = data.map(siswa => {
+                const badgeClass = {
+                    'On Going': 'bg-blue-100 text-blue-800',
+                    'Lolos Seleksi': 'bg-green-100 text-green-800',
+                    'Di Jepang': 'bg-indigo-100 text-indigo-800',
+                    'Keluar': 'bg-red-100 text-red-800',
+                }[siswa.status] || 'bg-gray-100 text-gray-800';
+
+                return `
+                    <tr class="hover:bg-gray-50 transition duration-150">
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                            ${siswa.nama}
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${siswa.tanggal_lahir}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${siswa.jenis_kelamin}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${siswa.asal_sekolah}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${siswa.asal_daerah}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${siswa.program}</td>
+                        <td class="px-4 py-3 text-sm text-gray-500">${siswa.tanggal_masuk}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-500">${siswa.jumlah_interview}</td>
+                        <td class="px-4 py-3 text-sm text-gray-500">${siswa.daftar_job}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-center">
+                            <span class="px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${badgeClass}">
+                                ${siswa.status}
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm font-medium space-x-2">
+                            <button onclick="openEditStudentPage(${siswa.id})" class="text-indigo-600 hover:text-indigo-900 p-1 rounded-full hover:bg-indigo-50 transition duration-150" title="Edit">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="openDeleteConfirmModal(${siswa.id}, '${siswa.nama}')" class="text-red-600 hover:text-red-900 p-1 rounded-full hover:bg-red-50 transition duration-150" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons(); // Re-render icons after table update
+        }
+
+        // Inisialisasi Event Listeners untuk CRUD Data Siswa (Hanya filter & search)
+        function initDataSiswaListeners() {
+            // Search & Filter listeners
+            document.getElementById('student-search')?.addEventListener('input', applyStudentFilters);
+            document.getElementById('student-filter-program')?.addEventListener('change', applyStudentFilters);
+            document.getElementById('student-filter-status')?.addEventListener('change', applyStudentFilters);
+        }
+
+        // Fungsi filter data siswa
+        function applyStudentFilters() {
+            const searchValue = document.getElementById('student-search').value.toLowerCase();
+            const programFilter = document.getElementById('student-filter-program').value;
+            const statusFilter = document.getElementById('student-filter-status').value;
+
+            const filteredData = students.filter(siswa => {
+                const nameMatch = siswa.nama.toLowerCase().includes(searchValue);
+                const programMatch = !programFilter || siswa.program === programFilter;
+                const statusMatch = !statusFilter || siswa.status === statusFilter;
+                return nameMatch && programMatch && statusMatch;
+            });
+
+            renderStudentTable(filteredData);
+        }
+
+        // Aksi Edit: Pindah ke halaman input
+        function openEditStudentPage(id) {
+            renderView('input-siswa', id);
+        }
+
+        function openDeleteConfirmModal(id, name) {
+            document.getElementById('delete-item-name').textContent = name;
+            const confirmBtn = document.getElementById('confirm-delete-btn');
+            // Ganti event listener agar sesuai dengan ID yang akan dihapus
+            confirmBtn.onclick = () => { deleteStudent(id); };
+            openModal('delete-modal');
+        }
+
+        function deleteStudent(id) {
+            students = students.filter(s => s.id !== id);
+            // Hapus juga nilai yang terkait
+            grades = grades.filter(g => g.student_id !== id); 
+            closeModal('delete-modal');
+            applyStudentFilters(); // Render ulang
+        }
+
+        // =========================================================================
+        // 2. CRUD DATA SISWA (BAGIAN FORMULIR PAGE)
+        // =========================================================================
+
+        /**
+         * Render halaman formulir input/edit siswa
+         * @param {number|null} studentId - ID siswa untuk mode edit, atau null untuk mode tambah
+         */
+        function renderInputSiswa(studentId) {
+            const isEditing = studentId !== null;
+            const siswa = isEditing ? students.find(s => s.id === studentId) : {};
+
+            const formTitle = isEditing ? `Edit Data Siswa: ${siswa.nama}` : 'Input Data Siswa Baru';
+
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg max-w-4xl mx-auto">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">${formTitle}</h3>
+                    
+                    <form id="student-form-page" class="space-y-6">
+                        <input type="hidden" id="student-id-page" value="${isEditing ? siswa.id : ''}">
+
+                        <!-- Baris 1: Nama, Jenis Kelamin -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="nama_page" class="block text-sm font-medium text-gray-700">Nama Lengkap *</label>
+                                <input type="text" id="nama_page" required value="${siswa.nama || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="jenis_kelamin_page" class="block text-sm font-medium text-gray-700">Jenis Kelamin *</label>
+                                <select id="jenis_kelamin_page" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border bg-white">
+                                    <option value="">Pilih Jenis Kelamin</option>
+                                    <option value="Laki-laki" ${siswa.jenis_kelamin === 'Laki-laki' ? 'selected' : ''}>Laki-laki</option>
+                                    <option value="Perempuan" ${siswa.jenis_kelamin === 'Perempuan' ? 'selected' : ''}>Perempuan</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Baris 2: Tgl Masuk, Tanggal Lahir -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="tanggal_masuk_page" class="block text-sm font-medium text-gray-700">Tanggal Masuk LPK *</label>
+                                <input type="date" id="tanggal_masuk_page" required value="${siswa.tanggal_masuk || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="tanggal_lahir_page" class="block text-sm font-medium text-gray-700">Tanggal Lahir *</label>
+                                <input type="date" id="tanggal_lahir_page" required value="${siswa.tanggal_lahir || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                        </div>
+
+                        <!-- Baris 3: Asal Sekolah, Asal Daerah -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="asal_sekolah_page" class="block text-sm font-medium text-gray-700">Asal Sekolah *</label>
+                                <input type="text" id="asal_sekolah_page" required value="${siswa.asal_sekolah || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="asal_daerah_page" class="block text-sm font-medium text-gray-700">Asal Daerah *</label>
+                                <input type="text" id="asal_daerah_page" required value="${siswa.asal_daerah || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                        </div>
+
+                        <!-- Baris 4: Program, Jumlah Interview -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="program_page" class="block text-sm font-medium text-gray-700">Program *</label>
+                                <select id="program_page" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border bg-white">
+                                    <option value="">Pilih Program</option>
+                                    <option value="Perawat" ${siswa.program === 'Perawat' ? 'selected' : ''}>Perawat</option>
+                                    <option value="Manufaktur" ${siswa.program === 'Manufaktur' ? 'selected' : ''}>Manufaktur</option>
+                                    <option value="Pertanian" ${siswa.program === 'Pertanian' ? 'selected' : ''}>Pertanian</option>
+                                    <option value="IT" ${siswa.program === 'IT' ? 'selected' : ''}>IT</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="jumlah_interview_page" class="block text-sm font-medium text-gray-700">Jumlah Interview</label>
+                                <input type="number" id="jumlah_interview_page" value="${siswa.jumlah_interview || 0}" min="0" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                        </div>
+
+                        <!-- Baris 5: Daftar Job, Status -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="daftar_job_page" class="block text-sm font-medium text-gray-700">Daftar Job yang Dilamar (Pisahkan dengan koma)</label>
+                                <input type="text" id="daftar_job_page" value="${siswa.daftar_job || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="status_page" class="block text-sm font-medium text-gray-700">Status Siswa *</label>
+                                <select id="status_page" required class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border bg-white">
+                                    <option value="On Going" ${siswa.status === 'On Going' ? 'selected' : ''}>On Going</option>
+                                    <option value="Lolos Seleksi" ${siswa.status === 'Lolos Seleksi' ? 'selected' : ''}>Lolos Seleksi</option>
+                                    <option value="Di Jepang" ${siswa.status === 'Di Jepang' ? 'selected' : ''}>Di Jepang</option>
+                                    <option value="Keluar" ${siswa.status === 'Keluar' ? 'selected' : ''}>Keluar</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Aksi -->
+                        <div class="flex justify-end space-x-4 pt-6 border-t mt-6">
+                            <button type="button" onclick="renderView('data-siswa')" class="px-6 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition duration-150">
+                                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Kembali ke Data
+                            </button>
+                            <button type="submit" class="px-6 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition duration-150 shadow-md">
+                                <i data-lucide="${isEditing ? 'save' : 'plus'}" class="w-4 h-4 mr-2"></i> ${isEditing ? 'Update Data Siswa' : 'Simpan Siswa Baru'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+
+        // Handler untuk form submission pada halaman khusus Data Siswa
+        function handleStudentFormPageSubmit(e) {
+            e.preventDefault();
+            
+            // Mengambil semua data dari form halaman
+            const data = {
+                id: document.getElementById('student-id-page').value ? parseInt(document.getElementById('student-id-page').value) : null,
+                nama: document.getElementById('nama_page').value,
+                jenis_kelamin: document.getElementById('jenis_kelamin_page').value,
+                tanggal_masuk: document.getElementById('tanggal_masuk_page').value,
+                asal_sekolah: document.getElementById('asal_sekolah_page').value,
+                program: document.getElementById('program_page').value,
+                tanggal_lahir: document.getElementById('tanggal_lahir_page').value,
+                asal_daerah: document.getElementById('asal_daerah_page').value,
+                jumlah_interview: parseInt(document.getElementById('jumlah_interview_page').value) || 0,
+                daftar_job: document.getElementById('daftar_job_page').value,
+                status: document.getElementById('status_page').value,
+            };
+
+            if (data.id) {
+                // UPDATE
+                const index = students.findIndex(s => s.id === data.id);
+                if (index !== -1) {
+                    students[index] = data; // Timpa dengan data baru
+                    // Update data di grades juga jika nama/program berubah
+                    const gradeIndex = grades.findIndex(g => g.student_id === data.id);
+                    if (gradeIndex !== -1) {
+                         grades[gradeIndex].nama = data.nama;
+                         grades[gradeIndex].program = data.program;
+                    }
+                }
+            } else {
+                // CREATE
+                const newId = students.length > 0 ? Math.max(...students.map(s => s.id)) + 1 : 1;
+                data.id = newId;
+                students.push(data);
+            }
+
+            // Redirect kembali ke tampilan tabel
+            renderView('data-siswa');
+        }
+
+        // =========================================================================
+        // 3. DAFTAR NILAI SISWA & INPUT NILAI BARU
+        // =========================================================================
+
+        function calculateAverage(n1, n2, n3) {
+            // Pastikan input adalah angka yang valid
+            if (isNaN(n1) || isNaN(n2) || isNaN(n3)) return 'N/A';
+            return ((n1 + n2 + n3) / 3).toFixed(2);
+        }
+
+        function renderDaftarNilai() {
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <div class="flex justify-between items-center mb-6 border-b pb-3">
+                        <h3 class="text-xl font-bold text-gray-800">Tabel Nilai Siswa</h3>
+                        <!-- Tombol Input Nilai Baru -->
+                        
+                        <button onclick="renderView('input-nilai')" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition duration-150 shadow-md">
+                            <i data-lucide="plus" class="w-5 h-5 mr-2"></i> Input Nilai Baru
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Program</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai 1</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai 2</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Nilai 3</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Rata-rata</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="grade-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Data nilai akan dirender di sini -->
+                            </tbody>
+                        </table>
+                        <div id="grade-table-empty" class="p-4 text-center text-gray-500 ${grades.length > 0 ? 'hidden' : ''}">Tidak ada data nilai yang tercatat.</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGradeTable(data) {
+            const tbody = document.getElementById('grade-table-body');
+            const emptyState = document.getElementById('grade-table-empty');
+            if (!tbody) return;
+
+            if (data.length === 0) {
+                tbody.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            tbody.innerHTML = data.map(grade => {
+                const avg = calculateAverage(grade.nilai1, grade.nilai2, grade.nilai3);
+                const avgColor = avg >= 85 ? 'text-green-600 font-bold' : avg >= 75 ? 'text-yellow-600' : 'text-red-600';
+
+                return `
+                    <tr class="hover:bg-gray-50 transition duration-150">
+                        <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${grade.nama}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${grade.program}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-700">${grade.nilai1}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-700">${grade.nilai2}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-center text-gray-700">${grade.nilai3}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-sm text-center ${avgColor}">${avg}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-center text-sm font-medium space-x-2">
+                            <button onclick="openGradeDetailModal(${grade.id})" class="text-blue-600 hover:text-blue-900 p-1 rounded-full hover:bg-blue-50 transition duration-150" title="Lihat Detail">
+                                <i data-lucide="eye" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="renderView('input-nilai', ${grade.id})" class="text-indigo-600 hover:text-indigo-900 p-1 rounded-full hover:bg-indigo-50 transition duration-150" title="Edit Nilai">
+                                <i data-lucide="pencil" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openGradeDetailModal(id) {
+            const grade = grades.find(g => g.id === id);
+            if (!grade) return;
+            
+            const detailContent = document.getElementById('grade-detail-content');
+            detailContent.innerHTML = `
+                <h4 class="text-lg font-semibold border-b pb-2 mb-2 text-blue-600">${grade.nama} - ${grade.program}</h4>
+                <div class="grid grid-cols-2 gap-4">
+                    <p><strong>Nilai 1 (Teori):</strong> <span class="float-right">${grade.nilai1}</span></p>
+                    <p><strong>Nilai 2 (Praktek):</strong> <span class="float-right">${grade.nilai2}</span></p>
+                    <p><strong>Nilai 3 (Wawancara):</strong> <span class="float-right">${grade.nilai3}</span></p>
+                    <p class="col-span-2 text-lg font-bold text-gray-800 border-t pt-2 mt-2">Rata-rata: <span class="float-right text-blue-600">${calculateAverage(grade.nilai1, grade.nilai2, grade.nilai3)}</span></p>
+                </div>
+                
+                <h5 class="font-semibold mt-4 mb-2 text-gray-800">Detail Sub-Komponen:</h5>
+                <ul class="space-y-1 text-sm list-disc pl-5">
+                    <li>Grammar: ${grade.detail?.grammar || 'N/A'}</li>
+                    <li>Speaking: ${grade.detail?.speaking || 'N/A'}</li>
+                    <li>Attitude: ${grade.detail?.attitude || 'N/A'}</li>
+                </ul>
+            `;
+            openModal('grade-detail-modal');
+        }
+
+        /**
+         * Render halaman formulir input/edit nilai siswa
+         * @param {number|null} gradeId - ID nilai untuk mode edit, atau null untuk mode tambah
+         */
+        function renderInputNilai(gradeId) {
+            const isEditing = gradeId !== null;
+            const grade = isEditing ? grades.find(g => g.id === gradeId) : {};
+            const siswa = isEditing ? students.find(s => s.id === grade.student_id) : {};
+
+            const formTitle = isEditing ? `Edit Nilai Siswa: ${siswa.nama}` : 'Input Nilai Siswa Baru';
+
+            // Daftar siswa yang belum memiliki nilai (hanya untuk mode CREATE)
+            const studentsWithoutGrade = students.filter(s => !grades.some(g => g.student_id === s.id));
+            
+
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg max-w-3xl mx-auto">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-3">${formTitle}</h3>
+                    
+                    <form id="grade-form-page" class="space-y-6">
+                        <input type="hidden" id="grade-id-page" value="${isEditing ? grade.id : ''}">
+
+                        <!-- Pilih Siswa (Hanya bisa dipilih jika mode CREATE) -->
+                        <div>
+                            <label for="student_id_page" class="block text-sm font-medium text-gray-700">Pilih Siswa *</label>
+                            <select id="student_id_page" required ${isEditing ? 'disabled' : ''} class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border ${isEditing ? 'bg-gray-100' : 'bg-white'}">
+                                ${isEditing ? 
+                                    // Mode Edit: Tampilkan siswa yang sedang diedit
+                                    `<option value="${siswa.id}">${siswa.nama} (${siswa.program})</option>` :
+                                    // Mode Create: Tampilkan siswa yang belum punya nilai
+                                    `<option value="">-- Pilih Siswa --</option>
+                                    ${studentsWithoutGrade.map(s => `<option value="${s.id}" data-program="${s.program}">${s.nama} (${s.program})</option>`).join('')}`
+                                }
+                            </select>
+                            ${isEditing ? '<p class="text-xs text-gray-500 mt-1">Siswa tidak dapat diubah saat mode Edit.</p>' : ''}
+                            ${!isEditing && studentsWithoutGrade.length === 0 ? '<p class="text-sm text-red-500 mt-1">Semua siswa sudah memiliki nilai tercatat.</p>' : ''}
+                        </div>
+                        
+                        <!-- Input Nilai Utama -->
+                        <h4 class="text-lg font-semibold text-gray-800 pt-4 border-t">Nilai Utama (Skala 0-100)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label for="nilai1_page" class="block text-sm font-medium text-gray-700">Nilai 1 (Teori) *</label>
+                                <input type="number" id="nilai1_page" required min="0" max="100" value="${grade.nilai1 || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="nilai2_page" class="block text-sm font-medium text-gray-700">Nilai 2 (Praktek) *</label>
+                                <input type="number" id="nilai2_page" required min="0" max="100" value="${grade.nilai2 || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="nilai3_page" class="block text-sm font-medium text-gray-700">Nilai 3 (Wawancara) *</label>
+                                <input type="number" id="nilai3_page" required min="0" max="100" value="${grade.nilai3 || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                        </div>
+
+                        <!-- Detail Sub-Komponen -->
+                        <h4 class="text-lg font-semibold text-gray-800 pt-4 border-t">Detail Sub-Komponen (Skala 0-100)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <label for="grammar_page" class="block text-sm font-medium text-gray-700">Grammar</label>
+                                <input type="number" id="grammar_page" min="0" max="100" value="${grade.detail?.grammar || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="speaking_page" class="block text-sm font-medium text-gray-700">Speaking</label>
+                                <input type="number" id="speaking_page" min="0" max="100" value="${grade.detail?.speaking || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                            <div>
+                                <label for="attitude_page" class="block text-sm font-medium text-gray-700">Attitude</label>
+                                <input type="number" id="attitude_page" min="0" max="100" value="${grade.detail?.attitude || ''}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 p-3 border">
+                            </div>
+                        </div>
+
+                        <!-- Aksi -->
+                        <div class="flex justify-end space-x-4 pt-6 border-t mt-6">
+                            <button type="button" onclick="renderView('daftar-nilai')" class="px-6 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-lg hover:bg-gray-300 transition duration-150">
+                                <i data-lucide="arrow-left" class="w-4 h-4 mr-2"></i> Kembali ke Daftar Nilai
+                            </button>
+                            <button type="submit" ${!isEditing && studentsWithoutGrade.length === 0 ? 'disabled' : ''} class="px-6 py-2 text-sm font-medium text-white bg-green-600 rounded-lg hover:bg-green-700 transition duration-150 shadow-md disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i data-lucide="${isEditing ? 'save' : 'plus'}" class="w-4 h-4 mr-2"></i> ${isEditing ? 'Update Nilai' : 'Simpan Nilai'}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            `;
+        }
+        
+        // Handler untuk form submission Nilai
+        function handleGradeFormSubmit(e) {
+            e.preventDefault();
+            
+            const gradeId = document.getElementById('grade-id-page').value ? parseInt(document.getElementById('grade-id-page').value) : null;
+            
+            // Dapatkan studentId. Jika mode edit, ambil dari siswa yang sudah ada, jika create, ambil dari select.
+            let studentId;
+            let student;
+
+            if (gradeId) {
+                // Mode Edit: Ambil studentId dari data yang sudah ada (siswa yang ditampilkan di disabled select)
+                const existingGrade = grades.find(g => g.id === gradeId);
+                studentId = existingGrade.student_id;
+            } else {
+                // Mode Create: Ambil studentId dari select input
+                studentId = parseInt(document.getElementById('student_id_page').value);
+            }
+
+            if (!studentId) {
+                // Ini seharusnya tidak terjadi jika validasi HTML berjalan (required), tapi untuk jaga-jaga.
+                alert("Harap pilih siswa."); 
+                return;
+            }
+
+            student = students.find(s => s.id === studentId);
+
+            if (!student) {
+                 console.error("Data siswa tidak ditemukan.");
+                 return;
+            }
+
+            // Ambil nilai utama
+            const nilai1 = parseInt(document.getElementById('nilai1_page').value);
+            const nilai2 = parseInt(document.getElementById('nilai2_page').value);
+            const nilai3 = parseInt(document.getElementById('nilai3_page').value);
+
+            // Cek batasan nilai
+            if ([nilai1, nilai2, nilai3].some(n => isNaN(n) || n < 0 || n > 100)) {
+                alert("Nilai harus berupa angka antara 0 dan 100.");
+                return;
+            }
+
+            const data = {
+                id: gradeId,
+                student_id: studentId,
+                nama: student.nama, // Ambil nama dari data students agar sinkron
+                program: student.program, // Ambil program dari data students agar sinkron
+                nilai1: nilai1,
+                nilai2: nilai2,
+                nilai3: nilai3,
+                detail: {
+                    // Gunakan 0 jika kosong agar konsisten (walaupun idealnya ini harus diisi)
+                    grammar: parseInt(document.getElementById('grammar_page').value) || 0,
+                    speaking: parseInt(document.getElementById('speaking_page').value) || 0,
+                    attitude: parseInt(document.getElementById('attitude_page').value) || 0,
+                }
+            };
+
+            if (data.id) {
+                // UPDATE
+                const index = grades.findIndex(g => g.id === data.id);
+                if (index !== -1) {
+                    grades[index] = data;
+                }
+            } else {
+                // CREATE
+                const newId = grades.length > 0 ? Math.max(...grades.map(g => g.id)) + 1 : 1;
+                data.id = newId;
+                grades.push(data);
+            }
+
+            // Redirect kembali ke tampilan daftar nilai
+            renderView('daftar-nilai');
+        }
+
+        // =========================================================================
+        // 4. UPDATE DOKUMEN SISWA LOLOS (TIDAK BERUBAH)
+        // =========================================================================
+
+        function renderSiswaLolos() {
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    
+                    <div class="flex justify-between items-center mb-6 border-b pb-3">
+                        <h3 class="text-xl font-bold text-gray-800 ">Update Dokumen Siswa Lolos Seleksi</h3>
+                        <!-- Tombol Input Nilai Baru -->
+                        
+                        <button onclick="" class="w-full sm:w-auto flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition duration-150 shadow-md">
+                            <i data-lucide="plus" class="w-5 h-5 mr-2"></i> Input Dokumen Baru
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Siswa/Perusahaan</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Penempatan</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Wawancara (A/P)</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Jepang (Plan)</th>
+                                    
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="passed-student-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Data siswa lolos akan dirender di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPassedStudentTable(data) {
+            const tbody = document.getElementById('passed-student-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = data.map(siswa => {
+                const statusBadge = {
+                    'Dokumen Lengkap': 'bg-green-100 text-green-800',
+                    'Menunggu Visa': 'bg-yellow-100 text-yellow-800',
+                    'Sudah Berangkat': 'bg-blue-100 text-blue-800',
+                }[siswa.progress_status] || 'bg-gray-100 text-gray-800';
+
+                const wawancaraAktual = siswa.tgl_wawancara_aktual || 'N/A';
+                const jepangAktual = siswa.tgl_jepang_aktual || 'N/A';
+
+                return `
+                    <tr class="hover:bg-gray-50 transition duration-150">
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">
+                            ${siswa.nama_siswa}
+                            <div class="text-xs text-gray-500">(${siswa.nama_perusahaan} / ${siswa.nama_agensi})</div>
+                        </td>
+                        <td class="px-4 py-3 text-sm text-gray-500 hidden sm:table-cell">${siswa.penempatan_kerja}</td>
+                        <td class="px-4 py-3 text-sm text-center text-gray-700 hidden lg:table-cell">
+                            P: ${siswa.tgl_wawancara_plan}<br>A: ${wawancaraAktual}
+                        </td>
+                        <td class="px-4 py-3 text-sm text-center text-gray-700 hidden lg:table-cell">
+                            P: ${siswa.tgl_jepang_plan}<br>A: ${wawancaraAktual}
+                        </td>
+                        
+                        <td class="px-4 py-3 text-center text-sm font-medium">
+                            <button onclick="openDocumentUpdateModal(${siswa.id})" class="text-blue-600 hover:text-blue-900 p-1 rounded-full hover:bg-blue-50 transition duration-150" title="Update Dokumen">
+                                <i data-lucide="file-edit" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // Dummy modal for document update
+        function openDocumentUpdateModal(id) {
+            const siswa = passedStudents.find(s => s.id === id);
+            if (!siswa) return;
+
+            // Logika untuk menampilkan form update dokumen (menggunakan console log sebagai placeholder)
+            console.log("Membuka Form Update Dokumen untuk:", siswa.nama_siswa);
+            alert(`Simulasi: Membuka formulir untuk update dokumen siswa ${siswa.nama_siswa}. Data yang perlu diupdate: Tgl Wawancara Aktual, Tgl Masuk Jepang Aktual, Status Progress.`);
+        }
+        
+        // =========================================================================
+        // 5. DAFTAR SISWA DI JEPANG (TIDAK BERUBAH)
+        // =========================================================================
+
+        function renderSiswaJepang() {
+            // Filter siswa dengan status 'Di Jepang'
+            const data = students.filter(s => s.status === 'Di Jepang').map(s => {
+                const passedData = passedStudents.find(ps => ps.nama_siswa === s.nama && ps.progress_status === 'Sudah Berangkat');
+                return {
+                    id: s.id,
+                    nama_siswa: s.nama,
+                    nama_agensi: passedData ? passedData.nama_agensi : 'N/A',
+                    nama_perusahaan: passedData ? passedData.nama_perusahaan : 'N/A',
+                    tanggal_berangkat: passedData ? passedData.tgl_jepang_aktual : 'N/A',
+                };
+            });
+
+            const uniqueCompanies = [...new Set(data.map(d => d.nama_perusahaan))];
+            const uniqueYears = [...new Set(data.map(d => d.tanggal_berangkat.substring(0, 4)).filter(y => y !== 'N/A'))].sort((a, b) => b - a);
+
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Daftar Siswa di Jepang</h3>
+                    
+                    <div class="flex flex-col sm:flex-row space-y-2 sm:space-y-0 sm:space-x-4 mb-6">
+                        <select id="japan-filter-company" class="p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white" onchange="applyJapanFilters()">
+                            <option value="">Filter Perusahaan</option>
+                            ${uniqueCompanies.map(c => `<option value="${c}">${c}</option>`).join('')}
+                        </select>
+                        <select id="japan-filter-year" class="p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white" onchange="applyJapanFilters()">
+                            <option value="">Filter Tahun Keberangkatan</option>
+                            ${uniqueYears.map(y => `<option value="${y}">${y}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Siswa</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perusahaan</th>
+                                    <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">Agensi</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Berangkat</th>
+                                    <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase tracking-wider">Tgl Berakhir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="japan-student-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Data siswa di Jepang akan dirender di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getJapanStudentData() {
+             return students.filter(s => s.status === 'Di Jepang').map(s => {
+                const passedData = passedStudents.find(ps => ps.nama_siswa === s.nama && ps.progress_status === 'Sudah Berangkat');
+                return {
+                    id: s.id,
+                    nama_siswa: s.nama,
+                    nama_agensi: passedData ? passedData.nama_agensi : 'N/A',
+                    nama_perusahaan: passedData ? passedData.nama_perusahaan : 'N/A',
+                    tanggal_berangkat: passedData ? passedData.tgl_jepang_aktual : 'N/A',
+                };
+            });
+        }
+
+        function renderStudentsInJapanTable(data) {
+            const tbody = document.getElementById('japan-student-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = data.map(siswa => `
+                <tr class="hover:bg-gray-50 transition duration-150">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900">Anton</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">Nonaka</td>
+                    <td class="px-4 py-3 text-sm text-gray-500 hidden sm:table-cell">Jesedai</td>
+                    <td class="px-4 py-3 text-sm text-center text-gray-700">2025-02-19</td>
+                    <td class="px-4 py-3 text-sm text-center text-gray-700">2026-02-19</td>
+                </tr>
+                <tr class="hover:bg-gray-50 transition duration-150">
+                    <td class="px-4 py-3 text-sm font-medium text-gray-900">Egi</td>
+                    <td class="px-4 py-3 text-sm text-gray-700">NSS Kanra</td>
+                    <td class="px-4 py-3 text-sm text-gray-500 hidden sm:table-cell">Apex</td>
+                    <td class="px-4 py-3 text-sm text-center text-gray-700">2025-06-9</td>
+                    <td class="px-4 py-3 text-sm text-center text-gray-700">2026-06-9</td>
+                </tr>
+            `).join('');
+        }
+
+        function applyJapanFilters() {
+            const companyFilter = document.getElementById('japan-filter-company').value;
+            const yearFilter = document.getElementById('japan-filter-year').value;
+            
+            const allJapanStudents = getJapanStudentData();
+
+            const filteredData = allJapanStudents.filter(siswa => {
+                const companyMatch = !companyFilter || siswa.nama_perusahaan === companyFilter;
+                const yearMatch = !yearFilter || siswa.tanggal_berangkat.startsWith(yearFilter);
+                return companyMatch && yearMatch;
+            });
+
+            renderStudentsInJapanTable(filteredData);
+        }
+
+        // =========================================================================
+        // 6. TABEL CALON PESERTA DIKLAT (TIDAK BERUBAH)
+        // =========================================================================
+
+        let currentTrainees = [];
+        let sortColumn = 'nama_siswa';
+        let sortDirection = 'asc';
+
+        function renderCalonDiklat() {
+            const uniqueBatches = [...new Set(trainees.map(t => t.batch))].sort();
+
+            return `
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h3 class="text-xl font-bold text-gray-800 mb-6">Tabel Calon Peserta Diklat</h3>
+                    
+                    <div class="flex flex-col sm:flex-row justify-between items-center space-y-3 sm:space-y-0 mb-6">
+                        <div class="flex space-x-2 w-full sm:w-auto">
+                            <input type="text" id="trainee-search" placeholder="Cari Siswa/Pekerjaan..." class="w-full sm:w-64 p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                            <select id="trainee-filter-batch" class="p-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                                <option value="">Filter Semua Batch</option>
+                                ${uniqueBatches.map(b => `<option value="${b}">${b}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto rounded-xl border border-gray-200">
+                        <table class="min-w-full divide-y divide-gray-200">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    ${renderSortableHeader("Nama Siswa", "nama_siswa")}
+                                    ${renderSortableHeader("Batch", "batch")}
+                                    ${renderSortableHeader("Asal LPK", "asal_lpk")}
+                                    ${renderSortableHeader("Perusahaan", "perusahaan")}
+                                    
+                                    ${renderSortableHeader("Agensi", "agensi")}
+                                    ${renderSortableHeader("Jenis Pekerjaan", "jenis_pekerjaan")}
+                                </tr>
+                            </thead>
+                            <tbody id="trainee-table-body" class="bg-white divide-y divide-gray-200">
+                                <!-- Data calon diklat akan dirender di sini -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSortableHeader(title, column, extraClass = "") {
+            const isSorted = column === sortColumn;
+            const icon = isSorted ? (sortDirection === 'asc' ? 'arrow-up' : 'arrow-down') : 'chevrons-up-down';
+            const iconColor = isSorted ? 'text-blue-600' : 'text-gray-400';
+
+            return `
+                <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer ${extraClass}" onclick="handleSort('${column}')">
+                    <div class="flex items-center">
+                        ${title}
+                        <i data-lucide="${icon}" class="w-4 h-4 ml-1 ${iconColor}"></i>
+                    </div>
+                </th>
+            `;
+        }
+
+        function initCalonDiklat() {
+            currentTrainees = [...trainees]; // Mulai dengan semua data
+            document.getElementById('trainee-search')?.addEventListener('input', applyTraineeFilters);
+            document.getElementById('trainee-filter-batch')?.addEventListener('change', applyTraineeFilters);
+            applyTraineeFilters(); // Render awal
+        }
+
+        function handleSort(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+            applyTraineeFilters();
+        }
+
+        function sortTraineeData(data) {
+            return data.sort((a, b) => {
+                const aVal = a[sortColumn];
+                const bVal = b[sortColumn];
+                
+                if (typeof aVal === 'string') {
+                    const comparison = aVal.localeCompare(bVal);
+                    return sortDirection === 'asc' ? comparison : -comparison;
+                } else if (typeof aVal === 'number') {
+                    const comparison = aVal - bVal;
+                    return sortDirection === 'asc' ? comparison : -comparison;
+                }
+                return 0;
+            });
+        }
+
+        function applyTraineeFilters() {
+            const searchValue = document.getElementById('trainee-search').value.toLowerCase();
+            const batchFilter = document.getElementById('trainee-filter-batch').value;
+
+            let filteredData = trainees.filter(trainee => {
+                const searchMatch = trainee.nama_siswa.toLowerCase().includes(searchValue) || 
+                                    trainee.jenis_pekerjaan.toLowerCase().includes(searchValue);
+                const batchMatch = !batchFilter || trainee.batch === batchFilter;
+                return searchMatch && batchMatch;
+            });
+
+            // Lakukan sorting setelah filtering
+            currentTrainees = sortTraineeData(filteredData);
+            renderTraineeTable(currentTrainees);
+        }
+
+
+        function renderTraineeTable(data) {
+            const tbody = document.getElementById('trainee-table-body');
+            if (!tbody) return;
+
+            tbody.innerHTML = data.map(trainee => {
+                const statusBadge = {
+                    'Lolos': 'bg-green-100 text-green-800',
+                    'Gagal': 'bg-red-100 text-red-800',
+                    'Menunggu': 'bg-yellow-100 text-yellow-800',
+                }[trainee.status_lolos_job] || 'bg-gray-100 text-gray-800';
+
+                return `
+                    <tr class="hover:bg-gray-50 transition duration-150">
+                        <td class="px-4 py-3 text-sm font-medium text-gray-900">${trainee.nama_siswa}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">${trainee.batch}</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">Bima</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">NSS Kanra</td>
+                        <td class="px-4 py-3 text-sm text-gray-700">Apex</td>
+                        
+                        
+                        <td class="px-4 py-3 text-sm text-gray-700">${trainee.jenis_pekerjaan}</td>
+                        
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons(); // Perbarui ikon sort
+        }
+
+    </script>
+</body>
+</html>
